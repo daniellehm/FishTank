@@ -5,8 +5,9 @@
 // Pin definition
 #define SERVO_PIN 2
 #define DHT11_PIN 7
-#define WATER_SENSOR 0
-#define LIGHT_SENSOR 7
+#define WATER_SENSOR 8
+#define LIGHT_SENSOR 9
+#define SOUND_SENSOR 10
 
 // Servo setup
 Servo servo;
@@ -47,6 +48,10 @@ void loop() {
   Serial.println("L");
   Serial.println(lightLevel); 
 
+  // Read the sound sensor
+  float soundLevel = analogRead(SOUND_SENSOR);
+  Serial.println("S");
+  Serial.println(soundLevel); 
 
   // Filter out any noise by setting a time buffer
   if ( (millis() - lastDebounceTime) > debounceDelay) {
@@ -71,6 +76,5 @@ void loop() {
     // Reset debouncing check
     lastDebounceTime = millis(); //set the current time
   }
-
     
 }

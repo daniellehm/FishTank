@@ -84,6 +84,7 @@ class GmailAlert():
             body: body text of email
         """
         try:
+            print("EMAILER: Sending")
             if destination == None:
                 return service.users().messages().send(
                     userId="me",
@@ -95,7 +96,7 @@ class GmailAlert():
                     body=self.build_message(destination, obj, body, attachments)
                 ).execute()  
         except:
-            print("ERROR: Could not send email")
+            print("EMAILER: Failed")
 
 # Call the API service
 if __name__ == '__main__':
