@@ -1,0 +1,76 @@
+
+#include <Servo.h>
+#include <dht.h>
+
+// Pin definition
+#define SERVO_PIN 2
+#define DHT11_PIN 7
+#define WATER_SENSOR 0
+#define LIGHT_SENSOR 7
+
+// Servo setup
+Servo servo;
+int servoActivated = 0;
+
+// Temp reader setup
+dht DHT;
+
+// Debouncing of the button
+long lastDebounceTime = 0;
+long debounceDelay = 100;
+
+void setup() {
+  pinMode(SERVO_PIN, INPUT);
+  servo.attach(9);
+  Serial.begin(9600);
+}
+
+void loop() {
+  
+  // Read the temp/humidity sensor data and output via serial
+  int chk = DHT.read11(DHT11_PIN);
+  if ((DHT.temperature > -999) && (DHT.humidity > -999)) 
+  {
+    Serial.println("T");
+    Serial.println(DHT.temperature);
+    Serial.println("H");
+    Serial.println(DHT.humidity);
+  }
+
+  //Read the water level sensor data
+  float waterLevel = analogRead(WATER_SENSOR)/1024.0*100.0;
+  Serial.println("W");
+  Serial.println(waterLevel); 
+
+  //Read the LDR sensor
+  float lightLevel = analogRead(LIGHT_SENSOR)/1024.0*100.0;
+  Serial.println("L");
+  Serial.println(lightLevel); 
+
+
+  // Filter out any noise by setting a time buffer
+  if ( (millis() - lastDebounceTime) > debounceDelay) {
+    
+    // Move the servo between the two angles based
+    // on the button input 
+    if (digitalRead(SERVO_PIN))
+    {
+      Serial.print("Triggered:");
+      if (servoActivated)
+      {
+        Serial.print(" Start\n");
+        servo.write(180);
+      }
+      else
+      {
+        Serial.print(" End\n");
+        servo.write(0);
+      }
+      servoActivated = !servoActivated;
+    } 
+    // Reset debouncing check
+    lastDebounceTime = millis(); //set the current time
+  }
+
+    
+}
