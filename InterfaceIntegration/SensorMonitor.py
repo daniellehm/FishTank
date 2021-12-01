@@ -8,8 +8,9 @@ from scipy.misc import electrocardiogram
 from scipy.signal import find_peaks
 
 from GoogleNotif import GmailAlert
+from SplunkMonitoring import SplunkMonitoring
 
-ser = serial.Serial('/dev/cu.usbserial-14510')
+ser = serial.Serial('/dev/cu.usbserial-14110')
 ser.flushInput()
 
 waterSensorLookUp = [[280, 0],[]]
@@ -32,7 +33,6 @@ class WaterSensorMonitor:
         self.lightLevel = 50
 
         # Plotting config
-        plt.title("Temperature and Humidity plot")
         self.figure, self.axis = plt.subplots(5, 1)
         self.figure.tight_layout()
         self.axis[0].set_title("Humidity (%)")
@@ -48,10 +48,15 @@ class WaterSensorMonitor:
         self.mailer = GmailAlert()
         self.alertSent = False
         self.alertTime = 0
-        self.alertLimit = 10        # Max one alert every three minutes
+        self.alertLimit = 30        # Max one alert every three minutes
         self.lightThreshold = 30    # Want to notify when light below x%
         self.soundPointLimit = 50   # Want to analyse last x points
         self.soundPeakThreshold = 3 # The amount of peaks required to notify
+
+        # Splunk monitoring
+        self.splunkMonitor = SplunkMonitoring()
+        self.splunkTime = 0
+        self.splunkLimit = 5       # Maximum update time of 20 seconds        
 
         # Serial thread config
         self.serial_thread = threading.Thread(target=self.serial_listener)
@@ -91,8 +96,24 @@ class WaterSensorMonitor:
                     elif self.currentDataType == SensorDataType.SoundLevel:
                         self.soundLevelTracker.append(float(decoded_data))
                         self.check_sound_level()
+                # self.send_data_to_splunk()
             except:
                 print("No data")
+
+    def send_data_to_splunk(self):
+        try:
+            # Only send the notif if below threshold and if no notif sent in last few minutes
+            if time.time() - self.splunkTime > self.splunkLimit:
+                # Reset the time
+                self.splunkTime = time.time()
+
+                # Send data to splunk
+                event = "Fish data update"
+                data = {"light_data_test":self.lightLevel, "water_depth_test":self.waterLevelTracker[-1], "air_temp_test": self.tempTracker[-1], "air_humidity_test":self.humidityTracker[-1], "sound_data_test": self.soundLevelTracker[-1]}
+                print(self.splunkMonitor.send_data(event, data))
+        except:
+            print("ERROR: Could not update splunk")
+
 
     def check_sound_level(self):
         try:
