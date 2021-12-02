@@ -37,6 +37,7 @@ if __name__ == '__main__':
     sound_data = 0
     event = "Fish data update"
     data = {"light_data_test":light_data, "water_depth_test":water_depth_data, "air_temp_test": air_temp_data, "air_humidity_test":air_humidity_data, "sound_data_test": sound_data}
+    # data = {"feed_trigger_search":0}
     print(httpSender.send_data(event, data))
 
 # https://docs.splunk.com/Documentation/SplunkCloud/8.2.2111/Data/IFXandHEC

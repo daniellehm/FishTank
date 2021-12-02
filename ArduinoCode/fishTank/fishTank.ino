@@ -26,6 +26,21 @@ void setup() {
   Serial.begin(9600);
 }
 
+void triggerServo(void){
+  Serial.print("Triggered:");
+  if (servoActivated)
+  {
+    Serial.print(" Start\n");
+    servo.write(180);
+  }
+  else
+  {
+    Serial.print(" End\n");
+    servo.write(0);
+  }
+  servoActivated = !servoActivated;
+}
+
 void loop() {
   
   // Read the temp/humidity sensor data and output via serial
@@ -53,6 +68,20 @@ void loop() {
   Serial.println("S");
   Serial.println(soundLevel); 
 
+  // If serial data is available 
+  if (Serial.available() > 0) {
+    // Read the incoming byte
+    int incomingByte = Serial.read();
+
+    // Check to see if auto feeding triggered
+    if (incomingByte == 'f'){
+      Serial.print("FUCKFUCKFUCK");
+      triggerServo();
+    }
+    Serial.print("I received: ");
+    Serial.println(incomingByte, DEC);
+  }
+
   // Filter out any noise by setting a time buffer
   if ( (millis() - lastDebounceTime) > debounceDelay) {
     
@@ -60,18 +89,7 @@ void loop() {
     // on the button input 
     if (digitalRead(SERVO_PIN))
     {
-      Serial.print("Triggered:");
-      if (servoActivated)
-      {
-        Serial.print(" Start\n");
-        servo.write(180);
-      }
-      else
-      {
-        Serial.print(" End\n");
-        servo.write(0);
-      }
-      servoActivated = !servoActivated;
+        triggerServo();
     } 
     // Reset debouncing check
     lastDebounceTime = millis(); //set the current time

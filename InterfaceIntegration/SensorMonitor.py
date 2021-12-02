@@ -10,7 +10,7 @@ from scipy.signal import find_peaks
 from GoogleNotif import GmailAlert
 from SplunkMonitoring import SplunkMonitoring
 
-ser = serial.Serial('/dev/cu.usbserial-14110')
+ser = serial.Serial('/dev/cu.usbserial-14510')
 ser.flushInput()
 
 waterSensorLookUp = [[280, 0],[]]
