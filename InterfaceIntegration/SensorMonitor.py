@@ -13,8 +13,6 @@ from SplunkMonitoring import SplunkMonitoring
 ser = serial.Serial('/dev/cu.usbserial-14510')
 ser.flushInput()
 
-waterSensorLookUp = [[280, 0],[]]
-
 class SensorDataType(enum.Enum):
     Temperature = "T"
     Humidity = "H"
