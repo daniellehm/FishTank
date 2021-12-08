@@ -19,6 +19,7 @@ class SensorDataType(enum.Enum):
     WaterLevel = "W"
     LightLevel = "L"
     SoundLevel = "S"
+    phLevel = "P"
 
 class WaterSensorMonitor:
     def __init__(self):
@@ -28,10 +29,11 @@ class WaterSensorMonitor:
         self.humidityTracker = []
         self.waterLevelTracker = []
         self.soundLevelTracker = []
+        self.phLevelTracker = []
         self.lightLevel = 50
 
         # Plotting config
-        self.figure, self.axis = plt.subplots(5, 1)
+        self.figure, self.axis = plt.subplots(6, 1)
         self.figure.tight_layout()
         self.axis[0].set_title("Humidity (%)")
         self.axis[1].set_title("Temperature (oC)")
@@ -39,6 +41,7 @@ class WaterSensorMonitor:
         self.axis[2].set_ylim([0,100])
         self.axis[3].set_title("Light Level(%)")
         self.axis[4].set_title("Sound Level")
+        self.axis[5].set_title("pH")
         plt.ion()
         plt.show()
 
@@ -80,6 +83,8 @@ class WaterSensorMonitor:
                     self.currentDataType = SensorDataType.LightLevel
                 elif decoded_data == SensorDataType.SoundLevel.value:
                     self.currentDataType = SensorDataType.SoundLevel
+                elif decoded_data == SensorDataType.phLevel.value:
+                    self.currentDataType = SensorDataType.phLevel
                 # Save the data value 
                 else:
                     if self.currentDataType == SensorDataType.Temperature:
@@ -94,6 +99,8 @@ class WaterSensorMonitor:
                     elif self.currentDataType == SensorDataType.SoundLevel:
                         self.soundLevelTracker.append(float(decoded_data))
                         # self.check_sound_level()
+                    elif self.currentDataType == SensorDataType.phLevel:
+                        self.phLevelTracker.append(float(decoded_data))
                 self.send_data_to_splunk()
             except:
                 print("No data")
@@ -107,7 +114,7 @@ class WaterSensorMonitor:
 
                 # Send data to splunk
                 event = "Fish data update"
-                data = {"light_data_test":self.lightLevel, "water_depth_test":self.waterLevelTracker[-1], "air_temp_test": self.tempTracker[-1], "air_humidity_test":self.humidityTracker[-1], "sound_data_test": self.soundLevelTracker[-1]}
+                data = {"light_data_test":self.lightLevel, "water_depth_test":self.waterLevelTracker[-1], "air_temp_test": self.tempTracker[-1], "air_humidity_test":self.humidityTracker[-1], "sound_data_test": self.soundLevelTracker[-1], "ph_data": self.phLevelTracker[-1]}
                 print(self.splunkMonitor.send_data(event, data))
         except:
             print("ERROR: Could not update splunk")

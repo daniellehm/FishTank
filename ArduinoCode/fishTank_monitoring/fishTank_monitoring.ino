@@ -7,6 +7,7 @@
 #define WATER_SENSOR 3 //analog
 #define LIGHT_SENSOR 2 //analog
 #define SOUND_SENSOR 1 //analog
+#define PH_SENSOR 4 //analog
 #define HEART 0
 #define SKULL 1
 #define LOCK 2
@@ -15,6 +16,9 @@
 #define UPDATE_MAX 20
 int  lcd_update_rate = 0;
 bool showingStats  = true;
+
+// Ph meter calibration value
+float calibration_value = 21.34;
 
 // LCD (find address using i2c tool - 0x27)
 LiquidCrystal_I2C lcd = LiquidCrystal_I2C(0x27, 20, 4);
@@ -104,6 +108,34 @@ void displaySecurityAlert(){
     displayIcons(20, SKULL, 20);
 }
 
+float getPH(){
+  int phval = 0; 
+  unsigned long int avgval; 
+  int buffer_arr[10], temp;
+  for (int i = 0; i < 10; i++)
+  {
+      buffer_arr[i] = analogRead(A0);
+      delay(30);
+  }
+  for (int i = 0; i < 9; i++)
+  {
+      for (int j = i + 1; j < 10; j++)
+      {
+          if (buffer_arr[i] > buffer_arr[j])
+          {
+              temp = buffer_arr[i];
+              buffer_arr[i] = buffer_arr[j];
+              buffer_arr[j] = temp;
+          }
+      }
+  }
+  avgval = 0;
+  for (int i = 2; i < 8; i++)
+      avgval += buffer_arr[i];
+  float volt = (float)avgval * 5.0 / 1024 / 6;
+  float ph_act = -5.70 * volt + calibration_value;
+  return ph_act;
+}
 
 void loop() {
 
@@ -133,6 +165,11 @@ void loop() {
     float soundLevel = analogRead(SOUND_SENSOR);
     Serial.println("S");
     Serial.println(soundLevel); 
+
+    // Read the pH value of the water
+    float pH = getPH();
+    Serial.println("P");
+    Serial.println(pH); 
    
     // Display warning 
     if (lcd_update_rate > UPDATE_MAX)
@@ -172,8 +209,11 @@ void loop() {
             displayIcons((100-DHT.humidity)/20, HEART, 4);
             
             lcd.setCursor(0, 3);
-            lcd.print("Light level: ");
+            lcd.print("Light:");
             displayIcons(lightLevel/20*2, HEART, 4);
+
+            lcd.print(" pH:");
+            lcd.print(pH);
           
         }
     }
