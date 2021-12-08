@@ -2,7 +2,7 @@ import requests
 import json
 import time
 
-class SplunkMonitoring():
+class SplunkSender():
     def __init__(self):
         # Get credentials and details from json file
         f = open('splunk_instance.json')
@@ -31,7 +31,7 @@ class SplunkMonitoring():
 
 
 if __name__ == '__main__':
-    httpSender = SplunkMonitoring()
+    httpSender = SplunkSender()
     light_data = 5
     water_depth_data = 50
     air_temp_data = 27

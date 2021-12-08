@@ -8,7 +8,7 @@ from scipy.misc import electrocardiogram
 from scipy.signal import find_peaks
 
 from GoogleNotif import GmailAlert
-from SplunkMonitoring import SplunkMonitoring
+from SplunkSender import SplunkSender
 
 ser = serial.Serial('/dev/cu.usbserial-14510')
 ser.flushInput()
@@ -55,7 +55,7 @@ class WaterSensorMonitor:
         self.soundPeakThreshold = 3 # The amount of peaks required to notify
 
         # Splunk monitoring
-        self.splunkMonitor = SplunkMonitoring()
+        self.splunkMonitor = SplunkSender()
         self.splunkTime = 0
         self.splunkLimit = 5       # Maximum update time of 20 seconds        
 
