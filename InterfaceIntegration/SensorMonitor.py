@@ -93,8 +93,8 @@ class WaterSensorMonitor:
                         self.check_light_level()
                     elif self.currentDataType == SensorDataType.SoundLevel:
                         self.soundLevelTracker.append(float(decoded_data))
-                        self.check_sound_level()
-                # self.send_data_to_splunk()
+                        # self.check_sound_level()
+                self.send_data_to_splunk()
             except:
                 print("No data")
 

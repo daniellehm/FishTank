@@ -6,9 +6,15 @@
 #define DHT11_PIN 2 //digital
 #define WATER_SENSOR 3 //analog
 #define LIGHT_SENSOR 2 //analog
+#define SOUND_SENSOR 1 //analog
 #define HEART 0
 #define SKULL 1
 #define LOCK 2
+
+// LCD updater 
+#define UPDATE_MAX 20
+int  lcd_update_rate = 0;
+bool showingStats  = true;
 
 // LCD (find address using i2c tool - 0x27)
 LiquidCrystal_I2C lcd = LiquidCrystal_I2C(0x27, 20, 4);
@@ -72,7 +78,6 @@ void displayIcons(int numOfIcons, int Icon, int Limit) {
               break;
             }
         }
-        lcd.print("           ");
     }
 }
 
@@ -88,8 +93,22 @@ void displayWaterError() {
 }
 
 
+void displaySecurityAlert(){
+    lcd.setCursor(0, 0);
+    displayIcons(20, SKULL, 20);
+    lcd.setCursor(0, 1);
+    lcd.print("      WARNING       ");
+    lcd.setCursor(0, 2);
+    lcd.print("   STRANGER ALERT   ");
+    lcd.setCursor(0, 3);
+    displayIcons(20, SKULL, 20);
+}
+
 
 void loop() {
+
+    lcd_update_rate += 1;
+  
     // Read the temp/humidity sensor data and output via serial
     int chk = DHT.read11(DHT11_PIN);
     if ((DHT.temperature > -999) && (DHT.humidity > -999)) 
@@ -109,30 +128,55 @@ void loop() {
     float lightLevel = analogRead(LIGHT_SENSOR)/1024.0*100.0;
     Serial.println("L");
     Serial.println(lightLevel); 
+
+     // Read the sound sensor
+    float soundLevel = analogRead(SOUND_SENSOR);
+    Serial.println("S");
+    Serial.println(soundLevel); 
    
     // Display warning 
-    if (waterLevel < 5 || DHT.temperature > 30)
+    if (lcd_update_rate > UPDATE_MAX)
     {
-         displayWaterError();
-    }
-    else
-    {
-        //Display the water temp, humidity, the light and water level
-        lcd.setCursor(0, 0);
-        lcd.print("Water Level: ");
-        displayIcons(waterLevel/20, HEART, 4);
-        
-        lcd.setCursor(0, 1);
-        lcd.print("Temperature: ");
-        displayIcons((100-DHT.temperature)/20, HEART, 4);
-    
-        lcd.setCursor(0, 2);
-        lcd.print("Humidity: ");
-        displayIcons((100-DHT.humidity)/20, HEART, 4);
-        
-        lcd.setCursor(0, 3);
-        lcd.print("Light level: ");
-        displayIcons(lightLevel/20, HEART, 4);
+        lcd_update_rate = 0;
       
+        if (waterLevel < 5 || DHT.temperature > 30)
+        {
+             displayWaterError();
+             showingStats = false;
+        }
+        else if (soundLevel > 400)
+        {
+            displaySecurityAlert();
+            showingStats = false;
+        }
+        else
+        { 
+            // if going from warning to stats
+            if (!showingStats)
+            {
+                lcd.clear();
+                showingStats == true;
+            }
+            
+            //Display the water temp, humidity, the light and water level
+            lcd.setCursor(0, 0);
+            lcd.print("Water Level: ");
+            displayIcons(waterLevel/20, HEART, 4);
+            
+            lcd.setCursor(0, 1);
+            lcd.print("Temperature: ");
+            displayIcons((100-DHT.temperature)/20, HEART, 4);
+        
+            lcd.setCursor(0, 2);
+            lcd.print("Humidity: ");
+            displayIcons((100-DHT.humidity)/20, HEART, 4);
+            
+            lcd.setCursor(0, 3);
+            lcd.print("Light level: ");
+            displayIcons(lightLevel/20*2, HEART, 4);
+          
+        }
     }
+
+    
 }
