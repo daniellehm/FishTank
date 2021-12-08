@@ -146,6 +146,11 @@ void strobeLightParty(int FadeSpeed){
     Serial.println("Lights finished");
 } 
 
+void triggerEmail()
+{
+    Serial.println("E");
+}
+
 void loop() {
 
   // Read remote data
@@ -176,10 +181,18 @@ void loop() {
       // If party triggered
       else if(IrReceiver.decodedIRData.decodedRawData == BUTTON_THREE)
       {
+         Serial.println("CARD TIME");
+         triggerEmail();
+         IrReceiver.begin(REMOTE_CONTROL, ENABLE_LED_FEEDBACK); // this is needed due to library bug
+      }
+
+      // If party triggered
+      else if(IrReceiver.decodedIRData.decodedRawData == BUTTON_FOUR)
+      {
         Serial.println("PARTY TIME");
+        triggerServo();
         strobeLightParty(2);
         playSong();
-        triggerServo();
         IrReceiver.begin(REMOTE_CONTROL, ENABLE_LED_FEEDBACK); // this is needed due to library bug
       }
 
