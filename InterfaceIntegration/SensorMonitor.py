@@ -10,7 +10,7 @@ from scipy.signal import find_peaks
 from GoogleNotif import GmailAlert
 from SplunkSender import SplunkSender
 
-ser = serial.Serial('/dev/cu.usbserial-14510')
+ser = serial.Serial('/dev/cu.usbserial-14110')
 ser.flushInput()
 
 class SensorDataType(enum.Enum):
@@ -41,6 +41,7 @@ class WaterSensorMonitor:
         self.axis[2].set_ylim([0,100])
         self.axis[3].set_title("Light Level(%)")
         self.axis[4].set_title("Sound Level")
+        self.axis[4].set_ylim([0,500])
         self.axis[5].set_title("pH")
         plt.ion()
         plt.show()
@@ -49,10 +50,10 @@ class WaterSensorMonitor:
         self.mailer = GmailAlert()
         self.alertSent = False
         self.alertTime = 0
-        self.alertLimit = 30        # Max one alert every three minutes
-        self.lightThreshold = 30    # Want to notify when light below x%
+        self.alertLimit = 40        # Max one alert every  x ms
+        self.lightThreshold = 20    # Want to notify when light below x%
         self.soundPointLimit = 50   # Want to analyse last x points
-        self.soundPeakThreshold = 3 # The amount of peaks required to notify
+        self.soundPeakThreshold = 4 # The amount of peaks required to notify
 
         # Splunk monitoring
         self.splunkMonitor = SplunkSender()
@@ -168,6 +169,7 @@ class WaterSensorMonitor:
             self.axis[1].plot(self.tempTracker, 'b')
             self.axis[2].plot(self.waterLevelTracker, 'g')
             self.axis[4].plot(self.soundLevelTracker, 'k')
+            self.axis[5].plot(self.phLevelTracker, 'r')
             
             # Reset due to styling for bar
             self.axis[3].cla()

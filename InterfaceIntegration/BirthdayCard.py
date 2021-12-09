@@ -7,7 +7,7 @@ import time
 
 from GoogleNotif import GmailAlert
 
-ser = serial.Serial('/dev/cu.usbserial-14510')
+ser = serial.Serial('/dev/cu.usbserial-14110')
 ser.flushInput()
 
 class BirthdayCardTrigger:

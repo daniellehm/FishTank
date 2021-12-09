@@ -1,24 +1,26 @@
 #include <dht.h>
 #include <Wire.h> // Library for I2C communication
 #include <LiquidCrystal_I2C.h> // Library for LCD - https://www.makerguides.com/character-i2c-lcd-arduino-tutorial/
+#include "DFRobot_PH.h" // https://wiki.dfrobot.com/Gravity__Analog_pH_Sensor_Meter_Kit_V2_SKU_SEN0161-V2
 
 // Pins
 #define DHT11_PIN 2 //digital
 #define WATER_SENSOR 3 //analog
 #define LIGHT_SENSOR 2 //analog
 #define SOUND_SENSOR 1 //analog
-#define PH_SENSOR 4 //analog
+#define PH_SENSOR 0 //analog
 #define HEART 0
 #define SKULL 1
 #define LOCK 2
 
 // LCD updater 
-#define UPDATE_MAX 20
+#define UPDATE_MAX 1
 int  lcd_update_rate = 0;
 bool showingStats  = true;
 
 // Ph meter calibration value
-float calibration_value = 21.34;
+float calibration_value = 21.34 - 1.5;
+DFRobot_PH ph;
 
 // LCD (find address using i2c tool - 0x27)
 LiquidCrystal_I2C lcd = LiquidCrystal_I2C(0x27, 20, 4);
@@ -76,11 +78,17 @@ void displayIcons(int numOfIcons, int Icon, int Limit) {
         lcd.write(SKULL);
     }
     else{
-        for(int i = 0; i < numOfIcons; i++){
+        int i = 0;
+        for(; i < numOfIcons; i++){
             lcd.write(Icon);
             if (i >= Limit){
               break;
             }
+        }
+        if (numOfIcons < Limit){
+          for (; i < Limit; i ++){
+            lcd.print(" ");
+          }
         }
     }
 }
@@ -108,13 +116,14 @@ void displaySecurityAlert(){
     displayIcons(20, SKULL, 20);
 }
 
-float getPH(){
+float getSmoothedPH(){
+  // https://circuitdigest.com/microcontroller-projects/arduino-ph-meter
   int phval = 0; 
   unsigned long int avgval; 
   int buffer_arr[10], temp;
   for (int i = 0; i < 10; i++)
   {
-      buffer_arr[i] = analogRead(A0);
+      buffer_arr[i] = analogRead(PH_SENSOR);
       delay(30);
   }
   for (int i = 0; i < 9; i++)
@@ -159,7 +168,7 @@ void loop() {
     //Read the LDR sensor
     float lightLevel = analogRead(LIGHT_SENSOR)/1024.0*100.0;
     Serial.println("L");
-    Serial.println(lightLevel); 
+    Serial.println(lightLevel*5.0); 
 
      // Read the sound sensor
     float soundLevel = analogRead(SOUND_SENSOR);
@@ -167,25 +176,26 @@ void loop() {
     Serial.println(soundLevel); 
 
     // Read the pH value of the water
-    float pH = getPH();
+    float phValue = getSmoothedPH();
     Serial.println("P");
-    Serial.println(pH); 
+    Serial.println(phValue); 
+
    
     // Display warning 
     if (lcd_update_rate > UPDATE_MAX)
     {
         lcd_update_rate = 0;
       
-        if (waterLevel < 5 || DHT.temperature > 30)
+        if (soundLevel > 400)
         {
-             displayWaterError();
-             showingStats = false;
+//            displaySecurityAlert();
+//            showingStats = false;
         }
-        else if (soundLevel > 400)
-        {
-            displaySecurityAlert();
-            showingStats = false;
-        }
+//        else if (waterLevel < 5 || DHT.temperature > 30)
+//        {
+//             displayWaterError();
+//             showingStats = false;
+//        }
         else
         { 
             // if going from warning to stats
@@ -210,11 +220,10 @@ void loop() {
             
             lcd.setCursor(0, 3);
             lcd.print("Light:");
-            displayIcons(lightLevel/20*2, HEART, 4);
+            displayIcons(lightLevel/20*5, HEART, 4);
 
             lcd.print(" pH:");
-            lcd.print(pH);
-          
+            lcd.print(phValue);
         }
     }
 
